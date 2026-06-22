@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0d1117">
+    <title>YouTube Speed Viewer</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="topbar" aria-labelledby="app-title">
+        <div>
+          <p class="eyebrow">YouTube Speed Viewer</p>
+          <h1 id="app-title">Xem YouTube nhanh hơn</h1>
+        </div>
+        <div class="rate-readout" aria-live="polite">
+          <span>Tốc độ</span>
+          <strong id="actual-rate">1x</strong>
+        </div>
+      </section>
+
+      <form class="url-form" id="video-form">
+        <label class="sr-only" for="video-url">YouTube URL</label>
+        <input
+          id="video-url"
+          name="url"
+          type="text"
+          inputmode="url"
+          autocomplete="off"
+          placeholder="Dán link YouTube vào đây"
+          required
+        >
+        <button type="submit">Mở video</button>
+      </form>
+
+      <section class="player-section" aria-label="YouTube player">
+        <div class="player-frame" id="player-frame">
+          <div class="empty-state" id="empty-state">
+            <span>Dán URL</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="Playback controls">
+        <div class="speed-row" id="speed-row">
+          <button type="button" data-rate="1">1x</button>
+          <button type="button" data-rate="1.5">1.5x</button>
+          <button type="button" data-rate="2">2x</button>
+          <button type="button" data-rate="3">3x</button>
+          <button type="button" data-rate="4">4x</button>
+        </div>
+
+        <form class="custom-rate" id="rate-form">
+          <label for="custom-rate">Tùy chỉnh</label>
+          <input id="custom-rate" type="number" min="0.25" max="8" step="0.25" value="3">
+          <button type="submit">Đặt</button>
+        </form>
+      </section>
+
+      <p class="status" id="status" role="status" aria-live="polite">Sẵn sàng.</p>
+    </main>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
