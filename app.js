@@ -9,6 +9,8 @@ const rateForm = document.querySelector("#rate-form");
 const customRateInput = document.querySelector("#custom-rate");
 const actualRate = document.querySelector("#actual-rate");
 const statusLine = document.querySelector("#status");
+const bookmarkletCode = document.querySelector("#bookmarklet-code");
+const bookmarkletActions = document.querySelector(".bookmarklet-actions");
 
 let player = null;
 let apiReadyPromise = null;
@@ -16,8 +18,10 @@ let preferredRate = readInitialRate();
 let lastVideo = null;
 let playerReady = false;
 let rateTimers = [];
+let activeBookmarkletKind = "sticky";
 
 setRequestedRate(preferredRate, false);
+renderBookmarkletCode();
 hydrateFromQuery();
 
 form.addEventListener("submit", (event) => {
@@ -42,6 +46,13 @@ speedRow.addEventListener("click", (event) => {
 rateForm.addEventListener("submit", (event) => {
   event.preventDefault();
   setRequestedRate(Number(customRateInput.value), true);
+});
+
+bookmarkletActions.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-bookmarklet]");
+  if (!button) return;
+
+  copyBookmarklet(button.dataset.bookmarklet);
 });
 
 function hydrateFromQuery() {
@@ -189,11 +200,68 @@ function setRequestedRate(rate, applyNow) {
   customRateInput.value = stripTrailingZeroes(nextRate);
   localStorage.setItem("yt-speed-viewer-rate", String(nextRate));
   markRequestedRate(nextRate);
+  renderBookmarkletCode();
 
   if (applyNow) {
     scheduleRateApply();
     syncUrl();
   }
+}
+
+async function copyBookmarklet(kind) {
+  activeBookmarkletKind = kind === "single" ? "single" : "sticky";
+  const code = renderBookmarkletCode();
+
+  bookmarkletCode.focus();
+  bookmarkletCode.select();
+  bookmarkletCode.setSelectionRange(0, code.length);
+
+  let copied = false;
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(code);
+      copied = true;
+    } catch (error) {
+      copied = false;
+    }
+  }
+
+  if (!copied) {
+    try {
+      copied = document.execCommand("copy");
+    } catch (error) {
+      copied = false;
+    }
+  }
+
+  const label = activeBookmarkletKind === "single" ? "bản 1 lần" : "bản chạy ngay";
+  setStatus(
+    copied
+      ? `Đã copy ${label} ${stripTrailingZeroes(preferredRate)}x.`
+      : "Không copy tự động được; hãy chọn và copy ô code bên dưới.",
+    !copied
+  );
+}
+
+function renderBookmarkletCode() {
+  const code = buildBookmarklet(activeBookmarkletKind);
+  bookmarkletCode.value = code;
+
+  bookmarkletActions.querySelectorAll("button[data-bookmarklet]").forEach((button) => {
+    button.classList.toggle("is-selected", button.dataset.bookmarklet === activeBookmarkletKind);
+  });
+
+  return code;
+}
+
+function buildBookmarklet(kind) {
+  const rate = stripTrailingZeroes(preferredRate);
+
+  if (kind === "single") {
+    return `javascript:(()=>{const r=${rate};document.querySelectorAll('video,audio').forEach(v=>{v.playbackRate=r;v.defaultPlaybackRate=r;});})()`;
+  }
+
+  return `javascript:(()=>{const r=${rate};clearInterval(window.__speedHack);window.__speedHack=setInterval(()=>document.querySelectorAll('video,audio').forEach(v=>{v.playbackRate=r;v.defaultPlaybackRate=r;}),500);})()`;
 }
 
 function scheduleRateApply() {

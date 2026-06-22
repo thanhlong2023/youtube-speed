@@ -58,6 +58,30 @@
         </form>
       </section>
 
+      <section class="ios-helper" aria-labelledby="ios-helper-title">
+        <div class="ios-helper-head">
+          <div>
+            <p class="section-label">Safari / Chrome iOS</p>
+            <h2 id="ios-helper-title">Bookmarklet tốc độ</h2>
+          </div>
+          <div class="bookmarklet-actions">
+            <button type="button" data-bookmarklet="single">Copy 1 lần</button>
+            <button type="button" data-bookmarklet="sticky">Copy chạy ngay</button>
+          </div>
+        </div>
+        <textarea
+          id="bookmarklet-code"
+          class="bookmarklet-code"
+          readonly
+          spellcheck="false"
+          aria-label="Bookmarklet code"
+        ></textarea>
+        <p class="helper-note">
+          Chọn tốc độ trong app trước khi copy. iOS không cho app web tự sửa video ở tab khác,
+          nên bạn cần dán code vào bookmark một lần, rồi mở bookmark đó trên trang đang phát video.
+        </p>
+      </section>
+
       <p class="status" id="status" role="status" aria-live="polite">Sẵn sàng.</p>
     </main>
 
